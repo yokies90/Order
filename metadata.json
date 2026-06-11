@@ -1,0 +1,6 @@
+{
+  "name": "Cash Register Fun",
+  "description": "A colorful, mobile-friendly cash register app for food orders using plain vanilla code.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

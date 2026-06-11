@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fun Cash Register</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f8;
+      --panel-bg: #ffffff;
+      --text-dark: #2d3436;
+      --text-light: #636e72;
+      --border-color: #dfe6e9;
+      --btn-ayam: #ff7675;
+      --btn-tomato: #e17055;
+      --btn-lemak: #00b894;
+      --btn-beriani: #fdcb6e;
+      --btn-kerabu: #0984e3;
+      --primary: #6c5ce7;
+      --success: #00cec9;
+      --danger: #d63031;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--primary);
+      color: white;
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Mobile Responsive Flex Direction */
+    @media (max-width: 768px) {
+      .main-container {
+        flex-direction: column;
+      }
+      .menu-panel {
+        flex: 1 !important;
+        border-right: none !important;
+        border-bottom: 2px solid var(--border-color);
+      }
+      .order-panel {
+        flex: 1 !important;
+      }
+    }
+
+    /* --- MENU PANEL --- */
+    .menu-panel {
+      flex: 3;
+      padding: 1rem;
+      overflow-y: auto;
+      border-right: 2px solid var(--border-color);
+      background-color: var(--bg-color);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      align-content: flex-start;
+    }
+
+    .menu-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 1.5rem 0.5rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s, box-shadow 0.1s;
+      color: white;
+      text-shadow: 0px 1px 2px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .menu-btn:active {
+      transform: translateY(4px);
+    }
+
+    .btn-ayam    { background: linear-gradient(135deg, #ff7675, #d63031); box-shadow: 0 6px 0 #b33939; }
+    .btn-ayam:active { box-shadow: 0 2px 0 #b33939; }
+
+    .btn-tomato  { background: linear-gradient(135deg, #fab1a0, #e17055); box-shadow: 0 6px 0 #ccae62; }
+    .btn-tomato:active { box-shadow: 0 2px 0 #ccae62; }
+
+    .btn-lemak   { background: linear-gradient(135deg, #55efc4, #00b894); box-shadow: 0 6px 0 #218c74; }
+    .btn-lemak:active { box-shadow: 0 2px 0 #218c74; }
+
+    .btn-beriani { background: linear-gradient(135deg, #ffeaa7, #fdcb6e); box-shadow: 0 6px 0 #f39c12; text-shadow: 0px 1px 2px rgba(0,0,0,0.1); color: #2d3436; }
+    .btn-beriani:active { box-shadow: 0 2px 0 #f39c12; }
+
+    .btn-kerabu  { background: linear-gradient(135deg, #74b9ff, #0984e3); box-shadow: 0 6px 0 #227093; }
+    .btn-kerabu:active { box-shadow: 0 2px 0 #227093; }
+
+    .menu-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+
+    .menu-price {
+      background: rgba(255, 255, 255, 0.25);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      color: currentColor;
+    }
+
+    /* --- ORDER PANEL --- */
+    .order-panel {
+      flex: 2;
+      background: var(--panel-bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .order-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-light);
+      margin-top: 3rem;
+      font-style: italic;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      background: white;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .item-info {
+      flex: 1;
+    }
+    
+    .item-name {
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .item-subtext {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-right: 1rem;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      background: white;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:active { background: var(--bg-color); }
+
+    .item-price-total {
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: var(--text-dark);
+      min-width: 60px;
+      text-align: right;
+    }
+
+    .remove-btn {
+      background: #ff7675;
+      color: white;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      margin-left: 0.8rem;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .remove-btn:active { background: var(--danger); transform: scale(0.95); }
+
+    /* SUMMARY SECITON */
+    .summary-section {
+      padding: 1.2rem;
+      background: #fdfdfd;
+      border-top: 2px solid var(--border-color);
+      box-shadow: 0 -4px 10px rgba(0,0,0,0.02);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 1rem;
+      color: var(--text-dark);
+    }
+
+    .pay-button {
+      width: 100%;
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #0abde3;
+      transition: transform 0.1s;
+    }
+
+    .pay-button:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 #0abde3;
+    }
+
+    /* --- MODAL CALC --- */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      animation: modalPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .modal-subtitle {
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    .calc-display {
+      background: var(--bg-color);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: right;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .calc-btn {
+      background: white;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem 0;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .calc-btn:active { background: var(--bg-color); transform: scale(0.95); }
+
+    .calc-btn.action-btn { background: #ffeaa7; border-color: #fdcb6e; }
+    .calc-btn.clear-btn { background: #ff7675; color: white; border-color: #d63031; }
+    .calc-btn.close-btn { background: #dfe6e9; border-color: #b2bec3; }
+
+    .calc-confirm {
+      grid-column: span 2;
+      background: var(--primary);
+      color: white;
+      border: none;
+      font-size: 1.2rem;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #4834d4;
+    }
+    .calc-confirm:active { transform: translateY(4px); box-shadow: 0 0 0 #4834d4; }
+
+  </style>
+</head>
+<body>
+
+  <header>✨ Restoran Fun POS</header>
+
+  <div class="main-container">
+    <!-- Menu Grid -->
+    <div class="menu-panel" id="menu-panel">
+      <!-- Buttons injected via JS -->
+    </div>
+
+    <!-- Order List -->
+    <div class="order-panel">
+      <div class="order-list" id="order-list">
+        <!-- Orders injected via JS -->
+      </div>
+      
+      <div class="summary-section">
+        <div class="total-row">
+          <span>Total:</span>
+          <span id="total-display">RM 0.00</span>
+        </div>
+        <button class="pay-button" onclick="checkout()">PAY / CHECKOUT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator Modal -->
+  <div class="modal-overlay" id="calc-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-item-name">Menu Item</div>
+        <div class="modal-subtitle" id="modal-item-price">RM 0</div>
+      </div>
+      
+      <div class="calc-display" id="calc-display">1</div>
+      
+      <div class="calc-grid">
+        <button class="calc-btn" onclick="typeDigit(1)">1</button>
+        <button class="calc-btn" onclick="typeDigit(2)">2</button>
+        <button class="calc-btn" onclick="typeDigit(3)">3</button>
+        
+        <button class="calc-btn" onclick="typeDigit(4)">4</button>
+        <button class="calc-btn" onclick="typeDigit(5)">5</button>
+        <button class="calc-btn" onclick="typeDigit(6)">6</button>
+        
+        <button class="calc-btn" onclick="typeDigit(7)">7</button>
+        <button class="calc-btn" onclick="typeDigit(8)">8</button>
+        <button class="calc-btn" onclick="typeDigit(9)">9</button>
+        
+        <button class="calc-btn clear-btn" onclick="clearCalc()">C</button>
+        <button class="calc-btn" onclick="typeDigit(0)">0</button>
+        <button class="calc-btn close-btn" onclick="closeModal()">✖</button>
+        
+        <button class="calc-confirm" onclick="confirmQty()">Add to Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // System Data
+    const menus = [
+      { id: 'm1', name: 'Nasi Ayam', price: 5, colorClass: 'btn-ayam' },
+      { id: 'm2', name: 'Nasi Tomato', price: 6, colorClass: 'btn-tomato' },
+      { id: 'm3', name: 'Nasi Lemak', price: 3, colorClass: 'btn-lemak' },
+      { id: 'm4', name: 'Nasi Beriani', price: 10, colorClass: 'btn-beriani' },
+      { id: 'm5', name: 'Nasi Kerabu', price: 8, colorClass: 'btn-kerabu' },
+    ];
+
+    let order = [];
+    
+    // Modal State
+    let activeItem = null;
+    let qtyInputContext = '1';
+    let isTyping = false;
+
+    // Initialize Menu
+    function initApp() {
+      const menuPanel = document.getElementById('menu-panel');
+      
+      menus.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = `menu-btn ${item.colorClass}`;
+        btn.innerHTML = `
+          <div class="menu-title">${item.name}</div>
+          <div class="menu-price">RM ${item.price.toFixed(2)}</div>
+        `;
+        btn.onclick = () => openModal(item);
+        menuPanel.appendChild(btn);
+      });
+      
+      renderOrder();
+    }
+
+    // Modal / Number Pad Logic
+    function openModal(item) {
+      activeItem = item;
+      qtyInputContext = '1'; // Default quantity
+      isTyping = false;
+      
+      document.getElementById('modal-item-name').innerText = `Add ${item.name}`;
+      document.getElementById('modal-item-price').innerText = `Price: RM ${item.price.toFixed(2)}`;
+      document.getElementById('calc-display').innerText = qtyInputContext;
+      document.getElementById('calc-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('calc-modal').classList.remove('active');
+      activeItem = null;
+    }
+
+    function typeDigit(digit) {
+      if (!isTyping) {
+        qtyInputContext = digit.toString();
+        isTyping = true;
+      } else {
+        // Prevent huge numbers that break layout
+        if (qtyInputContext.length < 4) {
+          qtyInputContext += digit.toString();
+        }
+      }
+      
+      // Auto strip leading zeros
+      qtyInputContext = parseInt(qtyInputContext).toString();
+      if(isNaN(qtyInputContext) || qtyInputContext === '0') qtyInputContext = '0';
+      
+      document.getElementById('calc-display').innerText = qtyInputContext;
+    }
+
+    function clearCalc() {
+      qtyInputContext = '0';
+      isTyping = false;
+      document.getElementById('calc-display').innerText = qtyInputContext;
+    }
+
+    function confirmQty() {
+      const qty = parseInt(qtyInputContext);
+      if (qty > 0 && activeItem) {
+        addItemToOrder(activeItem, qty);
+      }
+      closeModal();
+    }
+
+    // Order Logic
+    function addItemToOrder(menuItem, quantity) {
+      const existing = order.find(o => o.id === menuItem.id);
+      if (existing) {
+        existing.qty += quantity;
+      } else {
+        order.push({
+          id: menuItem.id,
+          name: menuItem.name,
+          price: menuItem.price,
+          qty: quantity
+        });
+      }
+      renderOrder();
+    }
+
+    function updateQty(id, delta) {
+      const index = order.findIndex(o => o.id === id);
+      if (index > -1) {
+        order[index].qty += delta;
+        if (order[index].qty <= 0) {
+          order.splice(index, 1);
+        }
+      }
+      renderOrder();
+    }
+
+    function removeItem(id) {
+      order = order.filter(o => o.id !== id);
+      renderOrder();
+    }
+
+    function checkout() {
+      if (order.length === 0) {
+        alert("The order is empty! Add items from the menu first.");
+        return;
+      }
+      const total = order.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      alert(`Payment Successful!\nTotal Paid: RM ${total.toFixed(2)}\nThank you for eating here!`);
+      order = [];
+      renderOrder();
+    }
+
+    // Render Order UI
+    function renderOrder() {
+      const listContainer = document.getElementById('order-list');
+      const totalDisplay = document.getElementById('total-display');
+      
+      listContainer.innerHTML = '';
+      
+      if (order.length === 0) {
+        listContainer.innerHTML = '<div class="empty-state">No items in the order yet.<br>Click a menu item to add.</div>';
+        totalDisplay.innerText = 'RM 0.00';
+        return;
+      }
+
+      let grandTotal = 0;
+
+      order.forEach(item => {
+        const total = item.price * item.qty;
+        grandTotal += total;
+
+        const el = document.createElement('div');
+        el.className = 'order-item';
+        el.innerHTML = `
+          <div class="item-info">
+            <div class="item-name">${item.name}</div>
+            <div class="item-subtext">RM ${item.price.toFixed(2)} / each</div>
+          </div>
+          
+          <div class="item-controls">
+            <button class="qty-btn" onclick="updateQty('${item.id}', -1)">-</button>
+            <span style="font-weight: bold; width: 20px; text-align: center;">${item.qty}</span>
+            <button class="qty-btn" onclick="updateQty('${item.id}', 1)">+</button>
+          </div>
+          
+          <div class="item-price-total">
+            RM ${total.toFixed(2)}
+          </div>
+
+          <button class="remove-btn" onclick="removeItem('${item.id}')" title="Remove">✕</button>
+        `;
+        
+        listContainer.appendChild(el);
+      });
+
+      totalDisplay.innerText = `RM ${grandTotal.toFixed(2)}`;
+    }
+
+    // Start App
+    initApp();
+  </script>
+</body>
+</html>
